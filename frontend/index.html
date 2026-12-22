@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Lights Out</title>
+    <meta
+      name="description"
+      content="Pick first, second and third for a Grand Prix, then watch the real result drive home in 3D. Every race of 2026 is ready to play."
+    />
+    <meta name="theme-color" content="#0a1238" />
+    <!-- What people see when someone shares a link. The picture needs its full address. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lights Out" />
+    <meta property="og:title" content="Call the podium before the lights go out" />
+    <meta
+      property="og:description"
+      content="Pick first, second and third for a Grand Prix, then watch the real result drive home in 3D."
+    />
+    <meta property="og:image" content="%SITE%/preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A toy racing circuit in 3D, with the cars on the grid and all five start lights on"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script>
+      // Before anything is drawn, so that at night the page never starts bright.
+      {
+        let saved = null
+        try {
+          saved = localStorage.getItem('theme')
+        } catch {
+          // The browser doesn't allow saving. The device's own setting still works.
+        }
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.classList.toggle('dark', dark)
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

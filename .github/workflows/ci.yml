@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# The jobs run at the same time, in the same containers as on your own computer.
+jobs:
+  checks:
+    name: API style and migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose run --rm api ruff check .
+      - run: docker compose run --rm api ruff format --check .
+      - run: docker compose run --rm api python manage.py makemigrations --check --dry-run
+
+  tests:
+    name: API tests on PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose run --rm api pytest
+
+  website:
+    name: Website checks, tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose run --rm --no-deps web npm run check
+      - run: docker compose run --rm --no-deps web npm test
+      # Outside the project folder, because the container may not write into the one from GitHub.
+      - run: docker compose run --rm --no-deps web npm run build -- --outDir /tmp/dist
+
+  start:
+    name: One command starts everything
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --wait
+      - run: curl --fail --silent --show-error --output /dev/null http://localhost:8000/admin/login/
+      - run: curl --fail --silent --show-error --output /dev/null http://localhost:5173/
+      # The website passes requests on to the API.
+      - run: curl --fail --silent --show-error --output /dev/null http://localhost:5173/api/v1/demo/races
+      - if: failure()
+        run: docker compose logs

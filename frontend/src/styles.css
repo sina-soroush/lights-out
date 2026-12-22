@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+@import '@fontsource/special-gothic-expanded-one/latin.css';
+@import '@fontsource/special-gothic-expanded-one/latin-ext.css';
+@import '@fontsource-variable/special-gothic/index.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+/* Room for text or a panel beside the 3D world. `utils/wide.ts` has the same rule for the camera. */
+@custom-variant wide (@media (min-width: 40rem) and (min-aspect-ratio: 1/1));
+/* A phone on its side. */
+@custom-variant short (@media (max-height: 30rem));
+
+@theme {
+  --font-sans: 'Special Gothic Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-paint: 'Special Gothic Expanded One', 'Arial Black', ui-sans-serif, sans-serif;
+
+  --color-ground: #1f45e0;
+  --color-ink: #0a1238;
+  --color-deep: #16205a;
+  --color-mist: #e9eeff;
+  --color-soft: #48538a;
+  --color-pale: #b3c0f5;
+  --color-yours: #ffd51e;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Keeps white text readable, wherever the camera looks. */
+@utility shade {
+  background: linear-gradient(
+    to top,
+    rgb(10 18 56 / 0.9),
+    rgb(10 18 56 / 0.62) 38%,
+    transparent 66%
+  );
+
+  @variant wide {
+    background: radial-gradient(
+      ellipse 72% 92% at 0 100%,
+      rgb(10 18 56 / 0.92),
+      rgb(10 18 56 / 0.72) 45%,
+      transparent
+    );
+  }
+}
+
+@layer base {
+  html {
+    /* Shown while the 3D world loads, and instead of it where there is no WebGL. */
+    background: var(--color-ground);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html.dark {
+    background: #121f6e;
+    color: white;
+    color-scheme: dark;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-paint);
+    font-weight: 400;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-yours);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-ink);
+  }
+}

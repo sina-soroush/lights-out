@@ -1,0 +1,25 @@
+import { text } from '../text'
+
+/** The licence of the race data asks for this credit. */
+export default function Credit({ className = '' }: { className?: string }) {
+  const { credit } = text
+  return (
+    <footer className={`max-w-[46rem] text-sm ${className}`}>
+      <p>
+        {credit.before}
+        <a className="underline underline-offset-3" href="https://github.com/jolpica/jolpica-f1">
+          {credit.source}
+        </a>
+        {credit.after}{' '}
+        <a
+          className="underline underline-offset-3"
+          href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+        >
+          {credit.licence}
+        </a>
+        .
+      </p>
+      <p className="mt-1">{credit.unofficial}</p>
+    </footer>
+  )
+}

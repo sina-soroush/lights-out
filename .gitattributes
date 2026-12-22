@@ -1,0 +1,2 @@
+# Same line endings everywhere, so files edited on Windows also work inside Docker.
+* text=auto eol=lf
