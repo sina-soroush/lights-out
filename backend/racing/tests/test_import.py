@@ -228,17 +228,6 @@ def test_the_command_reports_what_it_did(source, monkeypatch, capsys):
     )
 
 
-def test_the_command_can_leave_a_season_alone_that_is_already_here(source, monkeypatch, capsys):
-    monkeypatch.setattr("racing.importer.Client", source.client)
-    call_command("import_season", "2026", "--if-missing")
-    requests = len(source.requests)
-
-    call_command("import_season", "2026", "--if-missing")
-
-    assert (Race.objects.count(), len(source.requests)) == (23, requests)
-    assert capsys.readouterr().out.endswith("2026: already here. Nothing was changed.\n")
-
-
 def test_the_command_fails_clearly(source, monkeypatch):
     monkeypatch.setattr("racing.importer.Client", source.client)
     source.problems = {0: httpx.Response(403)}

@@ -1,6 +1,7 @@
 import pytest
 from django.contrib.sessions.models import Session
 from django.core.cache import cache
+from django.db.models import F
 from rest_framework.test import APIClient
 
 from racing.models import Race, RaceResult
@@ -27,7 +28,8 @@ def play(api, race, *picks):
 
 
 def finishers(race):
-    return list(race.results.order_by("position").values_list("driver_id", flat=True))
+    in_order = race.results.order_by(F("position").asc(nulls_last=True))
+    return list(in_order.values_list("driver_id", flat=True))
 
 
 def test_lists_the_whole_season_in_order(api, season_2026):

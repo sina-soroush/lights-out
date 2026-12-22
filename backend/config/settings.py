@@ -1,6 +1,7 @@
 """Django settings. Anything that differs between machines comes from environment variables."""
 
 import os
+from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
@@ -9,7 +10,9 @@ from django.core.exceptions import ImproperlyConfigured
 APP_NAME = "LightsOut"
 APP_VERSION = "0.1.0"
 
+BACKEND = Path(__file__).parents[1]
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
+ON_VERCEL = bool(os.environ.get("VERCEL"))
 
 
 def required(name: str, development: str) -> str:
@@ -23,7 +26,7 @@ def required(name: str, development: str) -> str:
 SECRET_KEY = required("DJANGO_SECRET_KEY", development="development-only")
 
 # Vercel only passes on requests for the project's own addresses, so Django needn't check them.
-ALLOWED_HOSTS = ["*"] if os.environ.get("VERCEL") else ["localhost", "127.0.0.1"]
+ALLOWED_HOSTS = ["*"] if ON_VERCEL else ["localhost", "127.0.0.1"]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -69,8 +72,11 @@ STATIC_URL = "static/"
 
 
 def database(address: str) -> dict:
-    """Reads an address like postgresql://user:password@host:5432/name?sslmode=require."""
+    """Reads postgresql://user:password@host:5432/name?sslmode=require, or sqlite:///file."""
     url = urlsplit(address)
+    if url.scheme == "sqlite":
+        file = BACKEND / url.path.removeprefix("/")
+        return {"ENGINE": "django.db.backends.sqlite3", "NAME": file}
     return {
         "ENGINE": "django.db.backends.postgresql",
         "HOST": url.hostname,
@@ -80,14 +86,16 @@ def database(address: str) -> dict:
         "PASSWORD": unquote(url.password or ""),
         # Without a limit, a visitor would wait for minutes when the database doesn't answer.
         "OPTIONS": {"connect_timeout": 10, **dict(parse_qsl(url.query))},
-        # Online, requests share their connections, and a cursor doesn't survive that.
-        "DISABLE_SERVER_SIDE_CURSORS": True,
     }
 
 
+# Online, only the demo runs, and it saves nothing. Its races come from a file that every build
+# writes (vercel-build.sh), so no database server is needed there.
 DATABASES = {
     "default": database(
-        required("DATABASE_URL", development="postgresql://league:league@localhost/league")
+        "sqlite:///races.sqlite3"
+        if ON_VERCEL
+        else required("DATABASE_URL", development="postgresql://league:league@localhost/league")
     )
 }
 
@@ -123,7 +131,8 @@ TIME_ZONE = "UTC"
 if not DEBUG:
     # Vercel turns HTTP into HTTPS, sends the HSTS header, and passes requests on over HTTP.
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SILENCED_SYSTEM_CHECKS = ["security.W004", "security.W008"]
+    # The third one: SQLite can't postpone a check, which only matters when a season changes.
+    SILENCED_SYSTEM_CHECKS = ["security.W004", "security.W008", "models.W038"]
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     # Without this, Django would only report errors by email. Vercel keeps what is printed.

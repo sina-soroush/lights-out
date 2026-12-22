@@ -1,6 +1,6 @@
 """Play a finished race without an account. Nothing is saved."""
 
-from django.db.models import QuerySet
+from django.db.models import F, QuerySet
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_control
@@ -61,7 +61,8 @@ class Play(DemoView):
 
     def post(self, request: Request, race_id: int) -> Response:
         race = get_object_or_404(demo_races(), pk=race_id)
-        results = list(race.results.order_by("position", "id"))
+        # Databases disagree on where empty positions go: SQLite would put them first.
+        results = list(race.results.order_by(F("position").asc(nulls_last=True), "id"))
         entered = {result.driver_id for result in results}
 
         form = PicksSerializer(data=request.data, context={"entered": entered})

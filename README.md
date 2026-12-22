@@ -47,15 +47,11 @@ The tests use saved race data and never contact the real source. GitHub runs all
 
 ## Put it online
 
-The website and the API run on [Vercel](https://vercel.com), the database on [Neon](https://neon.com), both on their free plans. Once it is set up, every push to `main` puts a new version online.
+The website and the API run on [Vercel](https://vercel.com), on its free plan. Every push to `main` puts a new version online.
 
-To set up your own copy:
+To set up your own copy, import the repository at [vercel.com/new](https://vercel.com/new) and add the environment variable `DJANGO_SECRET_KEY` with a long random value, for example from `python -c "import secrets; print(secrets.token_urlsafe(50))"`. Then deploy.
 
-1. Import the repository at [vercel.com/new](https://vercel.com/new). Add the environment variable `DJANGO_SECRET_KEY` with a long random value, for example from `python -c "import secrets; print(secrets.token_urlsafe(50))"`, and deploy. The first build stops, because there is no database yet.
-2. In the new project, open **Storage** and create a **Neon** database in Frankfurt, close to the API. Connect it to the project.
-3. Under **Deployments**, redeploy. The build creates the tables and loads the 2026 season.
-
-`vercel.json` describes the two parts, and `backend/vercel-build.sh` prepares the database. The admin pages stay on your own computer.
+There is no database to set up. The demo saves nothing, and its races are over, so each build writes them into a small SQLite file that goes online with the API (`backend/vercel-build.sh`). `vercel.json` describes the two parts. The admin pages stay on your own computer.
 
 ## How it's built
 

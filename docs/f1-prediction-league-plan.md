@@ -40,7 +40,7 @@
 | 10 | Backend | *Built.* Django REST Framework and PostgreSQL | The stack the portfolio claims but cannot show publicly |
 | 11 | Frontend | *Built.* React, TypeScript, Vite, Tailwind CSS | Three of the four current projects are plain JavaScript |
 | 12 | Background work | *Proposed.* Django commands started by GitHub's scheduler, no Celery or Redis | Two small jobs do not justify a queue. On Vercel's free plan a job runs only [once a day](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing), too rarely for results |
-| 13 | Hosting | Vercel for the website and the API, Neon for PostgreSQL, both in Frankfurt and on their free plans. Website and API share one address (`vercel.json`) | Owner's choice, 2026-12-22. No server to look after, and every push puts a new version online |
+| 13 | Hosting | Vercel for the website and the API, in Frankfurt and on the free plan. Website and API share one address (`vercel.json`). No database server online: the demo's races are in an SQLite file that every build writes | Owner's choice, 2026-12-22. No server to look after, and every push puts a new version online. Nothing is saved for players, so a database server would only hold races that never change |
 | 14 | Money | *Proposed.* Free, with no ads | The race data is licensed for non-commercial use only (§3) |
 | 15 | 3D and motion | The website is 3D, made with three.js, with the best motion possible at 60 frames a second | Owner's choice, 2026-12-22 |
 | 16 | How the 3D is drawn | *Built.* The `WebGLRenderer` of three.js and one frame loop outside React. No React Three Fiber and no animation library | In a [comparison](https://discourse.threejs.org/t/webgpurenderer-2x-slower-cpu-and-5-10x-slower-first-frame-than-webglrenderer-on-many-mesh-scenes-r183-same-on-both-backends/91904) the newer WebGPU renderer needed about twice the processor time per frame. [React Three Fiber's own advice](https://r3f.docs.pmnd.rs/advanced/pitfalls) is to keep fast updates out of React |
@@ -177,19 +177,20 @@ The three demo endpoints are built. The others belong to phases C and D.
 
 | Command | Runs | Does |
 | --- | --- | --- |
-| `import_season <year>` | By hand, and in the build when the season is missing. Built in phase A | Copies a whole season. The two sync commands will reuse its code |
+| `import_season <year>` | By hand, and in every build for Vercel. Built in phase A | Copies a whole season. The two sync commands will reuse its code |
 | `sync_calendar` | Daily | Updates races and times, creates missing entries |
 | `sync_results` | Every 15 minutes | Calls the source only if a race started over 90 minutes ago and has no results. Rechecks provisional races once a day |
 | `send_reminders` | Hourly | Emails players who asked for it and have no pick, 24 hours before the lock |
 
-Each command takes a database lock, so two copies cannot run together, and can safely be run again. The lock must belong to a transaction: online, requests share their database connections.
+Each command takes a database lock, so two copies cannot run together, and can safely be run again.
 
 GitHub can start a job [a little late, and stops scheduled jobs after 60 days without activity in the repository](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows). Phase E has to deal with both.
 
 **Online**
 
 - Only `/api/` is public. The admin pages stay on the developer's computer until phase E needs them.
-- The build runs the migrations while the old version is still online, so a migration must work with both.
+- The database is a file inside the API's package (`backend/vercel-build.sh`), and it can only be read. Anything that saves, so phases C to F, needs a database server first.
+- SQLite and PostgreSQL sort empty values differently, so say where they go. The demo's tests run on both.
 - The CDN keeps the race list and the races for a day, because finished races don't change. An endpoint with changing or personal data must not copy that.
 
 ## 5. Frontend surface
@@ -265,7 +266,7 @@ Each phase ends with something that works. Phase B is the first version to put o
 
 ## 9. Verification
 
-- **Automated, on every push:** backend tests with pytest on PostgreSQL, a check for missing migrations, TypeScript check, frontend tests and build, a full start, and from phase F one end-to-end run. Separate jobs that run at the same time.
+- **Automated, on every push:** backend tests with pytest on PostgreSQL, the demo's tests on SQLite too, a check for missing migrations, TypeScript check, frontend tests and build, a full start, and from phase F one end-to-end run. Separate jobs that run at the same time.
 - **By hand, before launch:**
   1. Open the site on a phone, signed out, and play a demo race.
   2. Sign in with two accounts and join the same league.

@@ -5,15 +5,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 from config.settings import database
 
 BACKEND = Path(__file__).parents[1]
 ONLINE = {
     "DJANGO_DEBUG": "",
     "DJANGO_SECRET_KEY": "a-long-secret-that-is-only-for-this-test-0123456789",
-    "DATABASE_URL": "postgresql://league:league@db/league",
     "VERCEL": "1",
 }
 
@@ -30,9 +27,9 @@ def test_django_has_no_warnings_about_the_settings():
     assert result.returncode == 0, result.stderr
 
 
-@pytest.mark.parametrize("name", ["DJANGO_SECRET_KEY", "DATABASE_URL"])
-def test_a_missing_setting_is_named(name):
-    assert f"Set {name}" in check(**{name: ""}).stderr
+def test_a_missing_setting_is_named():
+    assert "Set DJANGO_SECRET_KEY" in check(DJANGO_SECRET_KEY="").stderr
+    assert "Set DATABASE_URL" in check(DATABASE_URL="", VERCEL="").stderr
 
 
 def test_reads_the_address_of_the_database():
@@ -45,3 +42,12 @@ def test_reads_the_address_of_the_database():
         "league",
     )
     assert settings["OPTIONS"]["sslmode"] == "require"
+
+
+def test_reads_the_address_of_a_file():
+    settings = database("sqlite:///races.sqlite3")
+
+    assert (settings["ENGINE"], settings["NAME"]) == (
+        "django.db.backends.sqlite3",
+        BACKEND / "races.sqlite3",
+    )
