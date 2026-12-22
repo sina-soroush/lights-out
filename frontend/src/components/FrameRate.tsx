@@ -26,7 +26,7 @@ export default function FrameRate() {
     <output
       ref={output}
       aria-live="off"
-      className="fixed top-3 right-15 z-30 bg-ink px-3 py-2.5 text-xs text-white tabular-nums empty:hidden wide:right-auto wide:left-1/3"
+      className="fixed top-36 left-3 z-30 bg-ink px-3 py-2.5 text-xs text-white tabular-nums empty:hidden wide:top-4 wide:left-8"
     />
   )
 }

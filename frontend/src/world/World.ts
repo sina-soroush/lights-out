@@ -266,11 +266,16 @@ export class World {
 
   /**
    * One lap from where the cars stand now to a finishing order (car numbers, winner first).
-   * `podium` puts the first three into the boxes. Resolves when those three have stopped.
+   * `podium` puts the first three into the boxes. `onStart` runs when the lights go out and the cars
+   * leave. Resolves when the first three have stopped.
    */
   async race(
     finish: number[],
-    { mine = [], podium = true }: { mine?: number[]; podium?: boolean } = {},
+    {
+      mine = [],
+      podium = true,
+      onStart,
+    }: { mine?: number[]; podium?: boolean; onStart?: () => void } = {},
   ) {
     const slots = finish.map((_, place) =>
       podium ? (BOXES[place] ?? gridSlot(place - BOXES.length)) : gridSlot(place),
@@ -290,6 +295,7 @@ export class World {
       if (plan) {
         this.trails.follow(plan, mine)
         this.wake()
+        onStart?.()
       } else {
         this.skip()
       }

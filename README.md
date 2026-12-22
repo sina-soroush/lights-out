@@ -4,7 +4,9 @@ Pick the podium before every Grand Prix and compete with your friends in a priva
 
 ![The home page: a toy racing circuit in 3D, with the cars on the grid and all five start lights on](docs/home.jpg)
 
-**In progress.** You can already play every race of the 2026 season as a demo, without an account. The league with friends comes next. [The plan](docs/f1-prediction-league-plan.md) shows what is done and what is left.
+**[Play the demo](https://lights-out-pi-nine.vercel.app)**: every race of the 2026 season, without an account.
+
+**In progress.** The league with friends comes next. [The plan](docs/f1-prediction-league-plan.md) shows what is done and what is left.
 
 ## Run it on your computer
 
@@ -65,6 +67,7 @@ Django REST Framework and PostgreSQL for the API, React and TypeScript for the p
 | `backend/accounts/` | User accounts |
 | `backend/config/` | Django settings |
 | `frontend/src/world/` | The 3D world: circuit, cars, camera and the race |
+| `frontend/src/sound/` | The music of the race |
 | `frontend/src/pages/` | The pages |
 | `docs/` | The plan and the [design style](docs/design-style.md) |
 
@@ -83,6 +86,12 @@ If your device asks for less motion, the race goes straight to its result. Witho
 ## Race data
 
 Race data comes from the [Jolpica F1 API](https://github.com/jolpica/jolpica-f1) under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), which doesn't allow commercial use. That includes the saved copies in `backend/racing/tests/saved_responses/`.
+
+## Music
+
+The music of the race, `frontend/src/sound/race.mp3`, is by Hans Zimmer. The rights stay with their owners, so don't reuse it without a licence of your own. If you take the file away, the website is silent.
+
+## Unofficial
 
 This is an unofficial project. It is not associated with Formula 1 or the FIA.
 

@@ -15,14 +15,14 @@ const longDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' })
 export default function RacePicker({ races, id, onChange, ref }: Props) {
   const race = races.find((one) => one.id === id)
   return (
-    <div className="fixed top-15 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-col items-start wide:top-auto wide:bottom-8 wide:left-8 wide:max-w-[calc(100%-min(28.5rem,54vw)-4rem)] short:wide:bottom-3 short:wide:left-3 short:wide:max-w-[calc(46%-1.5rem)]">
+    <div className="fixed top-15 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-col items-start sm:top-3 sm:max-w-[calc(100%-17rem)] wide:top-auto wide:bottom-8 wide:left-8 wide:max-w-[calc(100%-min(28.5rem,54vw)-4rem)] short:wide:bottom-3 short:wide:left-3 short:wide:max-w-[calc(46%-1.5rem)]">
       <label className="relative max-w-full bg-white text-ink">
         <span className="sr-only">{text.demo.race}</span>
         <select
           ref={ref}
           value={race ? id : ''}
           onChange={(event) => onChange(Number(event.target.value))}
-          className="h-12 max-w-full cursor-pointer appearance-none truncate bg-transparent pr-11 pl-4 font-paint text-base wide:h-14 wide:text-xl"
+          className="h-12 sm:h-10 max-w-full cursor-pointer appearance-none truncate bg-transparent pr-11 pl-4 font-paint text-base wide:h-14 wide:text-xl"
         >
           {!race && <option value="">{text.demo.choose}</option>}
           {races.map(({ id, round, name }) => (

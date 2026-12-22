@@ -86,7 +86,7 @@ function Notice({
     <Sheet ref={sheet}>
       {problem ? (
         <div role="alert">
-          <h1 className="pt-5 text-[1.4rem] wide:pt-6 wide:pr-12">{problem.title}</h1>
+          <h1 className="pt-5 text-[1.4rem] wide:pt-6">{problem.title}</h1>
           <p className="mt-2 text-[0.9375rem]/5 text-soft dark:text-pale">{problem.body}</p>
           {action && (
             <Button className="mt-5" onClick={onAction}>

@@ -1,6 +1,6 @@
 # Prediction league: the plan
 
-> **Status: PHASES A AND B BUILT (2026-12-22), ready to go online.** Decisions 1, 2, 13 and 15 in §1 are the owner's and are binding. The ones marked *Built* were proposals and are in the code now. The ones marked *Proposed* are defaults chosen while planning and are cheap to change before their phase starts.
+> **Status: PHASES A AND B DONE (2026-12-22). The demo is online at <https://lights-out-pi-nine.vercel.app>.** Decisions 1, 2, 13 and 15 in §1 are the owner's and are binding. The ones marked *Built* were proposals and are in the code now. The ones marked *Proposed* are defaults chosen while planning and are cheap to change before their phase starts.
 >
 > Working name: **Lights Out**. Check that the name and domain are free before launch.
 
@@ -44,6 +44,7 @@
 | 14 | Money | *Proposed.* Free, with no ads | The race data is licensed for non-commercial use only (§3) |
 | 15 | 3D and motion | The website is 3D, made with three.js, with the best motion possible at 60 frames a second | Owner's choice, 2026-12-22 |
 | 16 | How the 3D is drawn | *Built.* The `WebGLRenderer` of three.js and one frame loop outside React. No React Three Fiber and no animation library | In a [comparison](https://discourse.threejs.org/t/webgpurenderer-2x-slower-cpu-and-5-10x-slower-first-frame-than-webglrenderer-on-many-mesh-scenes-r183-same-on-both-backends/91904) the newer WebGPU renderer needed about twice the processor time per frame. [React Three Fiber's own advice](https://r3f.docs.pmnd.rs/advanced/pitfalls) is to keep fast updates out of React |
+| 17 | Music | *Built.* It plays while the cars drive, and a button switches it off. The clip is by Hans Zimmer, and the website names him | Owner's choice, 2026-12-22. The owner takes care of the licence, which has to cover the public website and the public code |
 
 ## 2. Data model
 
@@ -254,7 +255,7 @@ Each phase ends with something that works. Phase B is the first version to put o
 | Phase | Delivers | Acceptance | Tests | Status |
 | --- | --- | --- | --- | --- |
 | **A. Base and race data** | Public repo, Docker Compose, GitHub Actions, race tables, data client, 2026 imported | One command starts everything. The import gives 23 races, each with 22 results. Running it twice changes nothing | Client against saved responses, including 403, 429 and timeout; repeated import | ☑ 2026-12-22 |
-| **B. Demo online** | Scoring function, demo API, home and demo pages, first deployment | A stranger on a phone can pick, reveal and see their score without an account. Nothing is saved | Every scoring case; the strategies in §2.3 give the same totals for 2026 (all but qualifying, which isn't stored) | Built 2026-12-22. Last step: put it online and play it there on a phone |
+| **B. Demo online** | Scoring function, demo API, home and demo pages, first deployment | A stranger on a phone can pick, reveal and see their score without an account. Nothing is saved | Every scoring case; the strategies in §2.3 give the same totals for 2026 (all but qualifying, which isn't stored) | ☑ 2026-12-22, played online on a computer and on a real phone |
 | **C. Accounts and picks** | Email sign-in, next race, season, account page | A pick can be changed until the lock and not one second after | Lock boundary, link reuse and expiry, two saves at once, account deletion | ☐ |
 | **D. Leagues** | Create, invite, join, standings, picks by race | Two accounts can share a league. Neither sees the other's pick before the lock | Permissions for every endpoint, ties, ownership transfer, league limit | ☐ |
 | **E. Automatic results** | Scheduled commands, corrections, admin tools | Replaying a 2026 race goes from locked to scored with no manual step. A changed result updates the standings | Every row in §2.2, source failure, commands overlapping | ☐ |

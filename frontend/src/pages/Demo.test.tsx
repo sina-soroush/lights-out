@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { music } from '../sound/music'
 import { fakeApi } from '../test/season'
 import { StageContext } from '../world/Stage'
 import type { World } from '../world/World'
@@ -19,6 +20,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 /** Stands in for the 3D world, and lets the test decide when the lap is over. */
@@ -35,7 +37,10 @@ function fakeWorld() {
     applaud: vi.fn(),
     skip: vi.fn(() => lap.finish()),
     order: vi.fn(() => [0, 1, 2, 3]),
-    race: vi.fn(() => new Promise<void>((done) => (lap.finish = done))),
+    race: vi.fn(
+      (_finish: number[], _options: { mine: number[]; onStart: () => void }) =>
+        new Promise<void>((done) => (lap.finish = done)),
+    ),
   }
   return { ...world, lap }
 }
@@ -110,7 +115,8 @@ describe('Demo', () => {
     await pick('Russell', 'Piastri', 'Norris')
     await lock()
 
-    await waitFor(() => expect(world.race).toHaveBeenCalledWith([2, 0, 3, 1], { mine: [2, 1, 0] }))
+    const options = expect.objectContaining({ mine: [2, 1, 0] })
+    await waitFor(() => expect(world.race).toHaveBeenCalledWith([2, 0, 3, 1], options))
     expect(api.played).toEqual([{ p1: 3, p2: 2, p3: 1 }])
     expect(driver('Leclerc')).toHaveProperty('disabled', true)
     expect(screen.queryByText(/points/)).toBeNull()
@@ -151,6 +157,27 @@ describe('Demo', () => {
     expect(await screen.findByText('Shanghai, 15 March 2026')).toBeTruthy()
     await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Race')))
     expect(places()).toEqual(['1stEmpty', '2ndEmpty', '3rdEmpty'])
+  })
+
+  it('plays the music from the moment the cars leave until the result', async () => {
+    const [unlock, start, stop] = (['unlock', 'start', 'stop'] as const).map((name) =>
+      vi.spyOn(music, name),
+    )
+    const world = open('/demo/12')
+    await pick('Russell', 'Piastri', 'Norris')
+    expect(unlock).not.toHaveBeenCalled()
+    await lock()
+    await waitFor(() => expect(world.race).toHaveBeenCalled())
+    expect(unlock).toHaveBeenCalledTimes(1)
+    expect(start).not.toHaveBeenCalled()
+
+    world.race.mock.calls[0][1].onStart()
+    expect(start).toHaveBeenCalledTimes(1)
+    expect(stop).not.toHaveBeenCalled()
+
+    world.lap.finish()
+    await heading('You scored 7 points')
+    expect(stop).toHaveBeenCalledTimes(1)
   })
 
   it('works without a mouse', async () => {

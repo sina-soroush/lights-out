@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { music } from './sound/music'
 import { fakeApi } from './test/season'
 
 const user = userEvent.setup()
@@ -25,6 +26,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 const open = () =>
@@ -60,5 +62,20 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Switch to day' }))
     expect(isDark()).toBe(false)
     expect(localStorage.getItem('theme')).toBe('light')
+  })
+
+  it('has a button for the music, but only where there is music, and names the composer', async () => {
+    vi.spyOn(music, 'available', 'get').mockReturnValue(true)
+    const turn = vi.spyOn(music, 'turn').mockReturnValue()
+    open()
+    expect(screen.queryByRole('button', { name: /music/ })).toBeNull()
+    expect(screen.getByText('Music by Hans Zimmer.')).toBeTruthy()
+
+    await user.click(screen.getAllByRole('link', { name: 'Play the demo' })[0])
+    await user.click(screen.getByRole('button', { name: 'Turn the music off' }))
+    expect(turn).toHaveBeenLastCalledWith(false)
+
+    await user.click(screen.getByRole('button', { name: 'Turn the music on' }))
+    expect(turn).toHaveBeenLastCalledWith(true)
   })
 })

@@ -8,6 +8,8 @@ export const text = {
   toHome: 'Lights Out, home page',
   toDay: 'Switch to day',
   toNight: 'Switch to night',
+  musicOn: 'Turn the music on',
+  musicOff: 'Turn the music off',
   play: 'Play the demo',
   retry: 'Try again',
   skipToContent: 'Skip to content',
@@ -93,6 +95,7 @@ export const text = {
     source: 'Jolpica F1',
     after: ', used under',
     licence: 'CC BY-NC-SA 4.0',
+    music: 'Music by Hans Zimmer.',
     unofficial:
       'Lights Out is an unofficial fan project. It is not connected to Formula 1, the FIA or any team.',
   },

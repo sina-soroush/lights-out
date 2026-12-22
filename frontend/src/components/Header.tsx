@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { text } from '../text'
 import { useStage } from '../world/Stage'
+import MusicButton from './MusicButton'
 
+/** The name and the switches, at the top right of the 3D world. The race menu has the left. */
 export default function Header() {
   const { world } = useStage()
+  const inDemo = useLocation().pathname.startsWith('/demo')
   // `index.html` has already decided: the visitor's last choice, or else what their device prefers.
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
 
@@ -23,19 +26,22 @@ export default function Header() {
   }
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex justify-between p-3 text-white wide:px-8 wide:py-4 short:p-3">
+    <header
+      className={`fixed top-0 right-0 z-20 flex gap-2 p-3 text-white wide:px-8 wide:py-4 short:p-3 ${inDemo ? 'wide:right-[min(28.5rem,54vw)]' : ''}`}
+    >
       <Link
         to="/"
         aria-label={text.toHome}
-        className="pointer-events-auto flex h-10 items-center bg-ink px-3.5 font-paint text-lg"
+        className="flex h-10 items-center bg-ink px-3.5 font-paint text-lg"
       >
         {text.name}
       </Link>
+      {inDemo && <MusicButton />}
       <button
         type="button"
         onClick={toggle}
         aria-label={dark ? text.toDay : text.toNight}
-        className="pointer-events-auto grid size-10 place-items-center bg-ink transition-transform duration-150 ease-out active:scale-95 dark:wide:bg-deep"
+        className="grid size-10 place-items-center bg-ink transition-transform duration-150 ease-out active:scale-95"
       >
         <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true">
           {dark ? (

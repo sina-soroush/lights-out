@@ -49,7 +49,7 @@ Dark mode is a night race on the same circuit. The class `dark` on `<html>` swit
 | --- | --- | --- |
 | Title on the home page | `text-[clamp(2.4rem,5vw,4.75rem)]`, further down `text-[clamp(2.1rem,4.6vw,4rem)]` | `Home.tsx` |
 | Text on the home page | `max-w-[34rem] text-lg wide:text-xl` | `Home.tsx` |
-| Title in a panel | `pt-5 text-[1.4rem] wide:pt-6 wide:pr-12` | `Game.tsx` |
+| Title in a panel | `pt-5 text-[1.4rem] wide:pt-6` | `Game.tsx` |
 | Text in a panel | `text-[0.9375rem]/5 text-soft dark:text-pale` | `Game.tsx` |
 | Place and points | `font-paint text-lg/none`, points `text-xl/none` | `Places.tsx` |
 | Name and team in a row | `text-[0.9375rem]/[1.15rem] font-semibold`, below it `text-xs/4` | `DriverList.tsx` |
@@ -74,6 +74,7 @@ Dark mode is a night race on the same circuit. The class `dark` on `<html>` swit
 - **`short:`** at most 30rem high: a phone on its side.
 - Pages work from 360 pixels wide, without scrolling sideways. Anything to tap is at least 40 pixels high.
 - The camera keeps its subject in the free part of the screen. Each page says how much of the screen it covers (`Insets`).
+- The name and its buttons are at the top right of the 3D world, left of the panel. The race menu has the left: in the same row where it fits, below it on phones, and at the bottom on wide screens.
 - The demo keeps one layout from the first pick to the result. Only the contents change, so nothing jumps.
 - Every page covers: loading, empty, a problem with a way out, less motion, and no 3D world at all.
 
@@ -92,20 +93,27 @@ Dark mode is a night race on the same circuit. The class `dark` on `<html>` swit
 
 **With less motion:** the camera cuts, the race goes straight to its result, and rows change places at once.
 
-## 8. Words
+## 8. Sound
+
+- The only sound is the music of a race. It starts when the lights go out and fades out after the finish.
+- The button next to the name switches it off and on. The browser remembers the choice.
+- The code is in `frontend/src/sound/music.ts`, with the music next to it in `race.mp3`: 18 seconds, enough for a lap and the fade. Without the file, the button and the credit are gone too.
+- The repository and the website are public, so the music needs a licence for both. With other music, change `credit.music` in `text.ts` and the README.
+
+## 9. Words
 
 - Every text is in `frontend/src/text.ts`.
 - Sentence case. Capitals are only for road markings, like driver codes.
 - A button says what happens: "Lock it in", not "Submit".
 - A problem says what went wrong and what to do about it.
 
-## 9. Pictures of the website
+## 10. Pictures of the website
 
 - `docs/home.jpg` is in the README. `frontend/public/preview.jpg` appears when someone shares a link.
-- Both show the home page by day, with all five lights on. The preview is 1200 × 630 and leaves out the text and the button.
+- Both show the home page by day, with all five lights on. The preview is 1200 × 630, leaves out the text and the button, and keeps the name on the left.
 - Take them again when the home page changes.
 
-## 10. Don't
+## 11. Don't
 
 - Use red or yellow for anything else.
 - Use "F1" in the name, official logos, team badges or photos of drivers.

@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { type Outcome, play, type Podium, type RaceWithDrivers } from '../api/demo'
+import { music } from '../sound/music'
 import { text } from '../text'
 import { livery } from '../utils/teams'
 import { SHOTS } from '../world/shots'
@@ -58,6 +59,7 @@ export default function Game({ race: { id, drivers }, another }: Props) {
   }
 
   const lock = async () => {
+    music.unlock()
     setFailed(false)
     setCanSkip(false)
     setPhase('race')
@@ -77,6 +79,11 @@ export default function Game({ race: { id, drivers }, another }: Props) {
     setPhase('pick')
     showHeading()
   }
+
+  // Whoever picks a driver is about to play, so the music can load now.
+  useEffect(() => {
+    if (missing < 3) void music.load()
+  }, [missing])
 
   // Everyone on the grid, in the colours of this race.
   useEffect(() => {
@@ -117,7 +124,8 @@ export default function Game({ race: { id, drivers }, another }: Props) {
     }
     let left = false
     const cars = outcome.results.map(({ driver }) => drivers.findIndex((one) => one.id === driver))
-    world.race(cars, { mine: picks.filter((car) => car !== null) }).then(() => {
+    const mine = picks.filter((car) => car !== null)
+    world.race(cars, { mine, onStart: () => music.start() }).then(() => {
       if (left) return
       raced.current = true
       setPhase('result')
@@ -129,6 +137,7 @@ export default function Game({ race: { id, drivers }, another }: Props) {
     }, 200)
     return () => {
       left = true
+      music.stop()
       clearTimeout(skip)
       clearInterval(watch)
     }
@@ -199,11 +208,7 @@ export default function Game({ race: { id, drivers }, another }: Props) {
         </>
       }
     >
-      <h1
-        ref={heading}
-        tabIndex={-1}
-        className="pt-5 text-[1.4rem] outline-none wide:pt-6 wide:pr-12"
-      >
+      <h1 ref={heading} tabIndex={-1} className="pt-5 text-[1.4rem] outline-none wide:pt-6">
         {typeof copy.title === 'string' ? copy.title : copy.title(outcome!.total)}
       </h1>
       <p className="mt-2 min-h-[2lh] text-[0.9375rem]/5 text-soft dark:text-pale">

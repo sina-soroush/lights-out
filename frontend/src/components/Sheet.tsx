@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from 'react'
-import { isWide } from '../utils/wide'
+import { isRoomy, isWide } from '../utils/wide'
 import type { Insets } from '../world/shots'
 
 type Props = {
@@ -39,7 +39,8 @@ export function covered(sheet: HTMLElement, lowered = false): Insets {
   const { offsetLeft: left, offsetTop: top } = sheet
   if (isWide()) return { top: 0, right: innerWidth - left, bottom: 90, left: 0 }
   return {
-    top: 130,
+    // The race menu, and on a phone the name above it.
+    top: isRoomy() ? 90 : 130,
     right: 0,
     bottom: innerHeight - top - (lowered ? 0.22 * innerHeight : 0),
     left: 0,

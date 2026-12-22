@@ -1,6 +1,7 @@
+import { music } from '../sound/music'
 import { text } from '../text'
 
-/** The licence of the race data asks for this credit. */
+/** Where the race data and the music come from. The licence of the data asks for it. */
 export default function Credit({ className = '' }: { className?: string }) {
   const { credit } = text
   return (
@@ -19,6 +20,7 @@ export default function Credit({ className = '' }: { className?: string }) {
         </a>
         .
       </p>
+      {music.available && <p className="mt-1">{credit.music}</p>}
       <p className="mt-1">{credit.unofficial}</p>
     </footer>
   )
